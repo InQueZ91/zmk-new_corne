@@ -7,7 +7,9 @@
  */
 #include <stdio.h>
 #include <string.h>
+#include <zephyr/device.h>
 #include <zephyr/kernel.h>
+#include <zmk/behavior.h>
 #include <zmk/display.h>
 #include <zmk/event_manager.h>
 #include <zmk/endpoints.h>

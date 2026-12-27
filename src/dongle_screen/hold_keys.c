@@ -4,8 +4,10 @@
  * the durations are read from them so the bar always matches.
  */
 #include <string.h>
+#include <zephyr/device.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/atomic.h>
+#include <zmk/behavior.h>
 #include <zmk/display.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/position_state_changed.h>

@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <zephyr/kernel.h>
+#include <zmk/behavior.h>
 #include <zmk/keymap.h>
 
 #include <dongle_screen/dongle_screen.h>
