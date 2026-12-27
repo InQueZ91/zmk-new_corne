@@ -14,5 +14,19 @@ if(CONFIG_CORNE_DONGLE_SCREEN)
     src/dongle_screen/cat_frames.c
     src/dongle_screen/reset_reason.c
     src/dongle_screen/rotate.c
+    src/dongle_screen/icons.c
+    src/dongle_screen/util.c
+    src/dongle_screen/popup.c
+    src/dongle_screen/state.c
+    src/dongle_screen/pages.c
+    src/dongle_screen/connections.c
+    src/dongle_screen/hold_keys.c
   )
+endif()
+
+if(CONFIG_CORNE_LAYER_HOLD_LOCK)
+  zephyr_library_named(corne_behaviors)
+  zephyr_library_include_directories(${APPLICATION_SOURCE_DIR}/include)
+  zephyr_library_include_directories(include)
+  zephyr_library_sources(src/behaviors/layer_hold_lock.c)
 endif()

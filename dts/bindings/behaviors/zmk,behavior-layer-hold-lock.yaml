@@ -1,0 +1,13 @@
+# Copyright (c) 2024 The ZMK Contributors
+# SPDX-License-Identifier: MIT
+
+description: Layer is active while the key is held; held alone for hold-ms, it stays active
+
+compatible: "zmk,behavior-layer-hold-lock"
+
+include: one_param.yaml
+
+properties:
+  hold-ms:
+    type: int
+    default: 1000

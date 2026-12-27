@@ -97,13 +97,13 @@ static int cat_listener_cb(const zmk_event_t *eh) {
 ZMK_LISTENER(dongle_cat, cat_listener_cb);
 ZMK_SUBSCRIPTION(dongle_cat, zmk_position_state_changed);
 
-void dongle_cat_init(lv_obj_t *middle) {
+void dongle_cat_init(lv_obj_t *page) {
     k_work_init_delayable(&cat_work, cat_work_cb);
     atomic_set(&last_any, (atomic_val_t)k_uptime_get_32());
     atomic_set(&last_press[DONGLE_SIDE_LEFT], (atomic_val_t)(k_uptime_get_32() - TAP_MS));
     atomic_set(&last_press[DONGLE_SIDE_RIGHT], (atomic_val_t)(k_uptime_get_32() - TAP_MS));
 
-    cat_img = lv_img_create(middle);
+    cat_img = lv_img_create(page);
     lv_img_set_src(cat_img, &cat_idle);
     shown = &cat_idle;
     lv_obj_align(cat_img, LV_ALIGN_CENTER, 0, 0);

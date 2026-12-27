@@ -2,14 +2,13 @@
  * corne_dongle 160x128 status screen: shared layout constants and helpers.
  *
  *   +--------------------------------------+  y = 0
- *   | USB      L [###] 78     R [###] 92   |  top bar: output + both halves
+ *   | [78]         USB  My PC         [92] |  top bar: left half, output, right half
  *   +--------------------------------------+  y = TOP_H
  *   |                                      |
- *   |            middle strip              |  typing cat (160x84) + restart reason
- *   |                                      |
+ *   |            middle: pages             |  typing cat (160x84) or connections;
+ *   |                                      |  pop-ups appear on top
  *   +--------------------------------------+  y = TOP_H + MID_H
- *   | ==== layer colour stripe ==========  |
- *   |               QWERTY                 |  bottom bar: active layer
+ *   | (icon) Typing                  A  1  |  bottom bar: layer, Caps Lock, Num Lock
  *   +--------------------------------------+  y = 128
  */
 #pragma once
@@ -22,16 +21,36 @@
 #define MID_H 84
 #define BOTTOM_H (SCREEN_H - TOP_H - MID_H)
 
-/* Dark theme. (A light theme is these four inverted: 0xEFEDE6, 0xE3DFCF, 0x191711, 0xA59F8F.) */
+/*
+ * "Midnight" palette: every colour of the screen is here. If COLOR_BG changes, also change
+ * BG in scripts/make_cat_frames.py and rerun it.
+ * Amber always means a warning and red always means a problem.
+ */
 #define COLOR_BG 0x101219
 #define COLOR_BAR 0x1C2030
 #define COLOR_TEXT 0xE6E8EE
-#define COLOR_DIM 0x5A6070
+#define COLOR_MUTED 0x9AA3B5     /* secondary text, frames */
+#define COLOR_DIM 0x5A6070       /* inactive shapes; too dark for text that matters */
+#define COLOR_BLE 0x4DA3FF       /* Bluetooth, layer while held, information */
+#define COLOR_LOCK 0x6546B8      /* bottom bar of a locked layer (light text on it) */
+#define COLOR_LOCK_DIM 0x9B84DC  /* inactive shapes on COLOR_LOCK */
 #define COLOR_GOOD 0x5CD67A
 #define COLOR_WARN 0xFFB347
 #define COLOR_BAD 0xFF5C5C
-#define COLOR_BLE 0x4DA3FF
-#define COLOR_VIOLET 0xB07CFF
+#define COLOR_GOOD_FILL 0x28703F /* battery fill, dark enough for light digits */
+#define COLOR_WARN_FILL 0x9A6210
+
+/* Layer indexes in config/eyelash_corne.keymap */
+enum dongle_layer {
+    LAYER_TYPING,
+    LAYER_GAMING,
+    LAYER_NUMROW,
+    LAYER_NAVPAD,
+    LAYER_MOUSEFN,
+    LAYER_SETTING,
+    LAYER_GAMEROW,
+    LAYER_COUNT,
+};
 
 /* A plain rectangle: no theme styles, no border, no padding, not scrollable. */
 static inline lv_obj_t *dongle_box(lv_obj_t *parent, lv_coord_t x, lv_coord_t y, lv_coord_t w,
@@ -73,8 +92,61 @@ static inline enum dongle_side dongle_position_side(uint32_t position) {
     return dongle_position_is_left(position) ? DONGLE_SIDE_LEFT : DONGLE_SIDE_RIGHT;
 }
 
+/* 1-bit icons (icons.c), indexed by enum dongle_layer. Coloured with dongle_icon_color(). */
+extern const lv_img_dsc_t dongle_layer_icons[LAYER_COUNT];
+extern const lv_img_dsc_t dongle_icon_caps, dongle_icon_num;
+
+static inline void dongle_icon_color(lv_obj_t *img, uint32_t color) {
+    lv_obj_set_style_img_recolor(img, lv_color_hex(color), LV_PART_MAIN);
+}
+
+/* Changes a label only when needed, so nothing is redrawn for the same text. */
+void dongle_label_set(lv_obj_t *label, const char *text);
+
+lv_coord_t dongle_text_width(const char *text, const lv_font_t *font);
+
+/* Copies text to out, cut with "..." when wider than max_w. */
+void dongle_fit_text(char *out, size_t size, const char *text, const lv_font_t *font,
+                     lv_coord_t max_w);
+
+/* What a key does on the layer that is active now; NULL if unknown. */
+struct zmk_behavior_binding;
+const struct zmk_behavior_binding *dongle_binding_at(uint32_t position);
+
+/* Names set in corne_dongle.conf (CONFIG_CORNE_DONGLE_NAME_*). */
+#define DONGLE_BT_SLOTS 4
+const char *dongle_usb_name(void);
+const char *dongle_bt_name(int slot);
+
+/*
+ * Pop-ups (popup.c). Display work queue only.
+ * The newest pop-up replaces the old one, except that a red one is only replaced by another red.
+ */
+enum dongle_popup_kind { DONGLE_POPUP_INFO, DONGLE_POPUP_WARN, DONGLE_POPUP_BAD };
+void dongle_popup_init(lv_obj_t *middle);
+void dongle_popup(enum dongle_popup_kind kind, const char *caption, const char *title,
+                  const char *status, uint32_t status_color, uint32_t show_ms);
+/* Like dongle_popup(), with a bar instead of the status line. Call again to move the bar. */
+void dongle_popup_progress(const char *caption, const char *title, uint8_t percent,
+                           uint32_t show_ms);
+
+/* Remembered across restarts (state.c). */
+struct dongle_state {
+    uint8_t page;
+    uint8_t rotated;
+};
+struct dongle_state dongle_state_get(void);
+void dongle_state_set_page(uint8_t page);
+void dongle_state_set_rotated(bool rotated);
+
+/* Pages of the middle strip (pages.c). */
+void dongle_pages_init(lv_obj_t *middle);
+void dongle_connections_init(lv_obj_t *page);
+void dongle_connections_set_visible(bool visible);
+
 void dongle_output_init(lv_obj_t *top_bar);
 void dongle_halves_init(lv_obj_t *top_bar);
 void dongle_layer_init(lv_obj_t *bottom_bar);
-void dongle_cat_init(lv_obj_t *middle);
-void dongle_reset_reason_init(lv_obj_t *middle);
+void dongle_cat_init(lv_obj_t *page);
+void dongle_reset_reason_show(void);
+void dongle_rotate_restore(void);

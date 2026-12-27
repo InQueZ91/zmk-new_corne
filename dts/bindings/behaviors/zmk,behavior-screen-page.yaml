@@ -1,0 +1,8 @@
+# Copyright (c) 2024 The ZMK Contributors
+# SPDX-License-Identifier: MIT
+
+description: Change the page of the corne_dongle screen (0 = next, 1 = previous)
+
+compatible: "zmk,behavior-screen-page"
+
+include: one_param.yaml

@@ -23,7 +23,8 @@ Written for future me. Branch: `dongle`. The old standalone setup is the tag `pr
 |---|---|
 | `config/eyelash_corne.keymap` | The keymap (shared by halves and dongle) |
 | `config/boards/shields/corne_dongle/` | Dongle shield: `.overlay` (pins, display), `.conf` (settings), layout |
-| `src/dongle_screen/` | Screen code: `status_screen.c`, `halves.c` (battery), `output.c` (USB/BT), `layer.c`, `cat.c` (typing cat), `reset_reason.c` |
+| `src/dongle_screen/` | Screen code: `status_screen.c`, `halves.c` (battery), `output.c` (USB/BT), `layer.c` (bottom bar), `pages.c`, `cat.c` (typing cat), `connections.c`, `popup.c`, `hold_keys.c` (progress of long holds), `state.c` (what is remembered), `icons.c`, `reset_reason.c`, `rotate.c` |
+| `src/behaviors/layer_hold_lock.c` | The `&layer_lock` key: hold for a layer, hold 1 s to lock it |
 | `src/dongle_screen/cat_frames.c` | **Generated** cat pictures. Do not edit by hand |
 | `cat/base.png` | The hand-drawn character (160x84, both hands down). Source of all 5 poses |
 | `scripts/make_cat_frames.py` | Builds the 5 poses from `cat/base.png` and writes `cat_frames.c` |
@@ -39,6 +40,24 @@ Written for future me. Branch: `dongle`. The old standalone setup is the tag `pr
 4. Wait for the build (about 2 minutes), download the firmware, flash **only the dongle**. Keymap changes never need a flash of the halves.
 
 Combos, macros and hold-tap timing are edited in the keymap file itself.
+
+### Layers and special keys
+
+| Layer | How to reach it |
+|---|---|
+| Typing (0) | Default. Used for English and Thai |
+| Gaming (1) | Hold the joystick 0.5 s; the same again to leave. A short click is Enter |
+| NumRow (2) | Hold Tab or Enter. Do not move its keys: they are letters in Thai |
+| NavPad (3) | Hold Space or Backspace |
+| MouseFn (4) | Hold the bottom-right key to use it; hold it alone for 1 s to lock; tap it to leave |
+| Setting (5) | Hold a NumRow key and a NavPad key together (e.g. Space + Tab) |
+| GameRow (6) | In Gaming, hold the left thumb key (Tab position): plain numbers |
+
+- **Caps Lock:** hold Space (or Backspace), tap the Shift key. In Gaming only Backspace works, because Space is a plain key there.
+- **Gaming:** Tab is on the Esc key, Esc on the knob click. Combos are off in Gaming, GameRow and Setting.
+- **Setting is mirrored** so either half can do everything alone. Home row, index finger outwards: USB, BT 1, BT 2, BT 3; BT 4 on G/H. One press selects the slot and switches to Bluetooth.
+- **Long holds:** reset and bootloader 1.5 s, clear this / all Bluetooth pairings 3 s. Reset and bootloader act on the half you press.
+- **`&layer_lock`** (MouseFn key) is this repo's own code: `src/behaviors/layer_hold_lock.c`, built for the dongle only.
 
 ## 4. Getting the firmware
 
@@ -76,26 +95,35 @@ Skipping the reset on any one of the three can leave a stale pairing and the hal
 
 ```
 ┌──────────────────────────────────────┐
-│ USB    L [▓▓▓ ] 78    R [▓▓▓▓] 92    │  output + battery/connection per half
+│ [78]          USB  PC           [92] │  left battery, connection, right battery
 ├──────────────────────────────────────┤
-│  restart reason (first 60 s)         │
-│              typing cat              │  160x84
+│                                      │
+│       typing cat or connections      │  160x84, pop-ups appear here
+│                                      │
 ├══════════════════════════════════════┤
-│               QWERTY                 │  layer name, coloured per layer
+│ (icon) Typing                 [A][1] │  layer, Caps Lock, Num Lock
 └──────────────────────────────────────┘
 ```
 
-- **Output icon:** USB is white when the PC has the keyboard, grey if only powered. Bluetooth shows the profile number.
-- **Half indicator:** green above 50%, amber above 20%, red below. Grey with `--` means that half is disconnected. While a half is charging it reads 100% (voltage-based estimate, hardware limit).
-- **L/R mapping:** ZMK numbers the halves by connection order. The screen learns which is left from the first key press after boot, so right after power-on it may be swapped for a moment.
-- **Layer colours:** QWERTY blue, Game red, 12#? green, NavPad amber, Mouse&Fn purple, Setting white. Names come from `display-name` in the keymap.
+- **Batteries:** the left half is on the left, the right half on the right, with the level inside. Green above 30%, amber above 20%, red at 20% or less. A red outline with `--` means that half is offline. While a half is charging it reads 100% (voltage-based estimate, hardware limit).
+- **Which half is which:** ZMK numbers the halves by connection order. The screen learns the sides from the first key press after boot, so right after power-on they may be swapped for a moment.
+- **Connection:** where your typing goes. USB icon white when the PC has the keyboard, grey if only powered. Bluetooth icon blue when connected, amber when not. The names are set in `corne_dongle.conf` (`CONFIG_CORNE_DONGLE_NAME_*`), because ZMK does not know the device's own name. About 8 letters fit.
+- **Layer:** white = Typing, blue = on while you hold a key, whole bar purple = locked until you leave it (Gaming, MouseFn). The bar turns purple at the moment MouseFn locks.
+- **A and 1:** Caps Lock and Num Lock. Outline = off, filled = on. The computer reports these. A Bluetooth device paired before this version may need to be paired again before it does.
+- **Pages:** on the Setting layer, turn the knob or press R or U to switch between the character and the connections page. The page is remembered after a restart.
+- **Connections page:** *Active* = typing goes there, *Connected* = connected but not in use, *Waiting* = selected but not connected, *Pairing* = selected and ready to pair, *Saved* = paired before, *Empty* = free slot. *Running* is the time since the dongle started.
+- **Pop-ups:** blue = information, amber = warning, red = problem or a dangerous key being held.
+  - Switching device. *Not connected* means typing still goes to USB, if it is plugged in.
+  - A half goes offline. Halves also sleep when unused, so this is normal after a long break.
+  - A half reaches 20% battery (shown once until it is charged).
+  - The reset, bootloader and clear keys show a bar that fills while you hold them. Let go early to cancel.
+  - The dongle restarted (see below).
 - **Typing character:** a key on the left half keeps the left hand down (right lifted), the right half the opposite, both halves both hands down, nothing pressed lifts both. Eyes close and a `z` appears after 30 s idle.
-- **Restart reason** (shown for 60 s after boot):
-  - `Power on` (grey): plugged in, or a power dip.
-  - `Restart: software` (amber): a crash, `&sys_reset`, or just after flashing.
-  - `Restart: lockup` / `watchdog` (red): hard crash.
-  - `Restart: button`: reset pin.
-  - Unverified: the bootloader might clear the reset record before the firmware reads it. If every restart says `Power on`, use the logging build instead.
+- **Restarted pop-up** (15 s after boot):
+  - No pop-up: plugged in, a power dip, or the reset button.
+  - `Crash or update` (amber): a crash, or just after flashing.
+  - `CPU lockup` / `Watchdog` (red): hard crash.
+  - Unverified: the bootloader might clear the reset record before the firmware reads it. If the dongle restarts by itself and no pop-up appears, use the logging build instead.
 
 ### Display wiring (ST7735, 128x160, SPI)
 
@@ -113,7 +141,7 @@ Pins as written in `corne_dongle.overlay` (nRF GPIO numbers, not the silkscreen 
 
 Panel settings that matter (all in the overlay, hard-won): height 128, x/y offset 0, `madctl` 0x70 with the BGR bit (0x08) clear and no `rgb-is-inverted` (with 0x78 red and blue were swapped), no `inversion-on` (the theme is set in software: `COLOR_*` in `dongle_screen.h`, dark by default; if you change `COLOR_BG`, also change `BG` in `scripts/make_cat_frames.py` and rerun it), power/gamma values from the Longan Nano. The Adafruit values gave a blank white screen.
 
-To rotate the screen 180 degrees: press the `&rotate_screen` key (Setting layer, third key of the top row on the left half). It toggles, and resets to normal after a reboot. Implemented as LVGL software rotation in `src/dongle_screen/rotate.c`. Fallback if that misbehaves: change `madctl` in the overlay from `0x70` to `0xB0` and reflash.
+To rotate the screen 180 degrees: press the `&rotate_screen` key (Setting layer, W or O position). It toggles, and is remembered after a restart. Implemented as LVGL software rotation in `src/dongle_screen/rotate.c`. Fallback if that misbehaves: change `madctl` in the overlay from `0x70` to `0xB0` and reflash.
 
 ### RGB on the halves
 
@@ -156,7 +184,7 @@ Limits: the firmware format allows 16 colours; the script folds the art down to 
 |---|---|
 | Both halves show `--` but the dongle is fine | Stale pairing. Do the full re-pair (section 5) |
 | Screen goes white, halves drop at the same time | Was a work-queue stall; the display now has its own thread and bigger stacks. If it returns, flash the logging build and read the serial output |
-| Dongle restarts by itself | Read the restart reason on screen within 60 s. Try a USB 2.0 port or an extension cable (USB 3.0 interference was a suspect). Not yet root-caused |
+| Dongle restarts by itself | Read the pop-up within 15 s. *Running* on the connections page shows when it last restarted. Try a USB 2.0 port or an extension cable (USB 3.0 interference was a suspect). Not yet root-caused |
 | Screen blank white | Wrong panel settings (see section 6), or the display isn't powered/wired |
 | Colours look wrong (red and blue swapped) | Byte-order/colour setting in `corne_dongle.conf` (`LV_COLOR_16_SWAP`); not seen so far |
 | Repo keymap change doesn't show after flashing | Only possible if something is saved on the device. Flash `settings_reset` on the dongle, then the firmware |
@@ -169,5 +197,5 @@ Limits: the firmware format allows 16 colours; the script folds the art down to 
 - Dongle self-restarts: cause unknown.
 - Backlight dimming / idle-off: not done. BLK is driven straight from a GPIO; a transistor is advisable for dimming.
 - SD card on the display board (to change pictures without flashing): idea only, nothing built. Needs 2 extra wires and is the riskiest part.
-- Optional: Caps Lock indicator on the screen (ZMK v0.3.0 supports HID indicators).
+- Screen: a page that shows the keys of the active layer, and an Auto mode that shows it while a layer key is held. Agreed, not built.
 - Versions: ZMK v0.3.0, Zephyr 3.5. Board names use the old style (`nice_nano_v2`).

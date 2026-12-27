@@ -5,9 +5,43 @@ config CORNE_DONGLE_SCREEN
     bool "corne_dongle 160x128 colour status screen"
     depends on ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
     depends on ZMK_SPLIT_ROLE_CENTRAL && ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
+    depends on SETTINGS
     select LV_USE_LABEL
     select LV_USE_IMG
     select HWINFO
+    select ZMK_HID_INDICATORS
     select LV_FONT_MONTSERRAT_12
     select LV_FONT_MONTSERRAT_14
+    select LV_FONT_MONTSERRAT_18
     select LV_FONT_MONTSERRAT_20
+
+if CORNE_DONGLE_SCREEN
+
+config CORNE_DONGLE_NAME_USB
+    string "Name shown for the USB computer (about 8 letters fit in the top bar)"
+    default "PC"
+
+config CORNE_DONGLE_NAME_BT1
+    string "Name shown for Bluetooth slot 1"
+    default "BT 1"
+
+config CORNE_DONGLE_NAME_BT2
+    string "Name shown for Bluetooth slot 2"
+    default "BT 2"
+
+config CORNE_DONGLE_NAME_BT3
+    string "Name shown for Bluetooth slot 3"
+    default "BT 3"
+
+config CORNE_DONGLE_NAME_BT4
+    string "Name shown for Bluetooth slot 4"
+    default "BT 4"
+
+endif # CORNE_DONGLE_SCREEN
+
+# &layer_lock key (src/behaviors/layer_hold_lock.c). Central only: the halves don't run the keymap.
+config CORNE_LAYER_HOLD_LOCK
+    bool
+    default y
+    depends on DT_HAS_ZMK_BEHAVIOR_LAYER_HOLD_LOCK_ENABLED
+    depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL

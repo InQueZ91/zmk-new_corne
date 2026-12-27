@@ -36,12 +36,69 @@
         display-name = "Rotate screen";
     };
 
+    /* Dongle-only: changes the page of the dongle's screen (src/dongle_screen/pages.c).
+     * 0 = next, 1 = previous. */
+    screen_page: screen_page {
+        compatible = "zmk,behavior-screen-page";
+        #binding-cells = <1>;
+        display-name = "Screen page";
+    };
+
     behaviors {
-        td0: td0 {
-            compatible = "zmk,behavior-tap-dance";
-            display-name = "Shift/Caps Lock Tap Dance";
-            #binding-cells = <0>;
-            bindings = <&kp LEFT_SHIFT>, <&kp CAPS>;
+        /* Hold the joystick 0.5 s: enter / leave Gaming. A short click is Enter. */
+        hold_to: hold_to {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "Hold: go to layer";
+            #binding-cells = <2>;
+            bindings = <&to>, <&kp>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <500>;
+        };
+
+        /* Dangerous keys only act after a long hold; a tap does nothing. */
+        hold_reset: hold_reset {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "Hold: reset";
+            #binding-cells = <2>;
+            bindings = <&sys_reset>, <&none>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1500>;
+        };
+
+        hold_boot: hold_boot {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "Hold: bootloader";
+            #binding-cells = <2>;
+            bindings = <&bootloader>, <&none>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <1500>;
+        };
+
+        hold_clear: hold_clear {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "Hold: clear this BT";
+            #binding-cells = <2>;
+            bindings = <&bt_clear_this>, <&none>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <3000>;
+        };
+
+        hold_clear_all: hold_clear_all {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "Hold: clear all BT";
+            #binding-cells = <2>;
+            bindings = <&bt_clear_every>, <&none>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <3000>;
+        };
+
+        /* Dongle-only (src/behaviors/layer_hold_lock.c): the layer is on while held;
+         * held alone for hold-ms it stays on. */
+        layer_lock: layer_lock {
+            compatible = "zmk,behavior-layer-hold-lock";
+            display-name = "Hold to lock layer";
+            #binding-cells = <1>;
+            hold-ms = <1000>;
         };
 
         scroll_encoder_horizontal: scroll_encoder_horizontal {
@@ -51,6 +108,35 @@
 
             tap-ms = <100>;
         };
+    };
+
+    macros {
+        /* One press: select Bluetooth slot n (0-3) and send keys to Bluetooth. */
+        bt_device: bt_device {
+            compatible = "zmk,behavior-macro-one-param";
+            #binding-cells = <1>;
+            wait-ms = <0>;
+            tap-ms = <0>;
+            bindings = <&macro_param_1to2>, <&bt BT_SEL MACRO_PLACEHOLDER>, <&out OUT_BLE>;
+        };
+
+        bt_clear_this: bt_clear_this {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&bt BT_CLR>;
+        };
+
+        bt_clear_every: bt_clear_every {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&bt BT_CLR_ALL>;
+        };
+    };
+
+    page_encoder: page_encoder {
+        compatible = "zmk,behavior-sensor-rotate";
+        #sensor-binding-cells = <0>;
+        bindings = <&screen_page 0>, <&screen_page 1>;
     };
 
     rgb_encoder: rgb_encoder {
@@ -70,59 +156,71 @@
     combos {
         compatible = "zmk,combos";
 
+        /* layers: off in Gaming (1), Setting (5) and GameRow (6). */
         softoff {
             bindings = <&soft_off>;
             key-positions = <1 15 29>;
+            layers = <0 2 3 4>;
         };
 
         left_gui {
             bindings = <&kp LEFT_GUI>;
             key-positions = <0 1>;
+            layers = <0 2 3 4>;
         };
 
         grave {
             bindings = <&kp GRAVE>;
             key-positions = <11 12>;
+            layers = <0 2 3 4>;
         };
 
         left_bkt {
             bindings = <&kp LEFT_BRACKET>;
             key-positions = <3 4>;
+            layers = <0 2 3 4>;
         };
 
         right_bkt {
             bindings = <&kp RIGHT_BRACKET>;
             key-positions = <8 9>;
+            layers = <0 2 3 4>;
         };
 
         left_par {
             bindings = <&kp LEFT_PARENTHESIS>;
             key-positions = <16 17>;
+            layers = <0 2 3 4>;
         };
 
         right_par {
             bindings = <&kp RIGHT_PARENTHESIS>;
             key-positions = <23 24>;
+            layers = <0 2 3 4>;
         };
 
         left_brace {
             bindings = <&kp LEFT_BRACE>;
             key-positions = <31 32>;
+            layers = <0 2 3 4>;
         };
 
         right_brace {
             bindings = <&kp RIGHT_BRACE>;
             key-positions = <37 38>;
+            layers = <0 2 3 4>;
         };
 
         bac {
             bindings = <&kp BACKSLASH>;
             key-positions = <5 7>;
+            layers = <0 2 3 4>;
         };
 
         pipe {
             bindings = <&kp PIPE>;
             key-positions = <18 22>;
+            layers = <0 2 3 4>;
         };
     };
 
@@ -130,11 +228,11 @@
         compatible = "zmk,keymap";
 
         default_layer {
-            display-name = "Qwerty";
+            display-name = "Typing";
             bindings = <
 &kp ESCAPE        &kp Q  &kp W  &kp E         &kp R        &kp T                                &kp UP               &kp Y        &kp U            &kp I                &kp O                    &kp P               &kp GRAVE
-&td0              &kp A  &kp S  &kp D         &kp F        &kp G                      &kp LEFT  &to 1     &kp RIGHT  &kp H        &kp J            &kp K                &kp L                    &mt COLON SEMI      &mt DOUBLE_QUOTES SQT
-&kp LEFT_CONTROL  &kp Z  &kp X  &kp C         &kp V        &kp B      &kp LEFT_GUI              &kp DOWN             &kp N        &kp M            &mt LESS_THAN COMMA  &mt GREATER_THAN PERIOD  &mt QUESTION SLASH  &tog 4
+&kp LEFT_SHIFT    &kp A  &kp S  &kp D         &kp F        &kp G                      &kp LEFT  &hold_to 1 ENTER     &kp RIGHT  &kp H        &kp J            &kp K                &kp L                    &mt COLON SEMI      &mt DOUBLE_QUOTES SQT
+&kp LEFT_CONTROL  &kp Z  &kp X  &kp C         &kp V        &kp B      &kp LEFT_GUI              &kp DOWN             &kp N        &kp M            &mt LESS_THAN COMMA  &mt GREATER_THAN PERIOD  &mt QUESTION SLASH  &layer_lock 4
                                 &kp LEFT_ALT  &lt 3 SPACE  &lt 2 TAB                                                 &lt 2 ENTER  &lt 3 BACKSPACE  &kp DELETE
             >;
 
@@ -144,15 +242,15 @@
         game_layer {
             display-name = "Gaming";
             bindings = <
-&trans          &trans  &trans  &trans        &trans     &trans                     &trans          &trans  &trans  &trans  &trans  &trans  &trans
-&kp LEFT_SHIFT  &trans  &trans  &trans        &trans     &trans             &trans  &to 0   &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans          &trans  &trans  &trans        &trans     &trans  &kp TAB            &trans          &trans  &trans  &trans  &trans  &trans  &trans
-                                &kp LEFT_ALT  &kp SPACE  &mo 2                                      &trans  &trans  &trans
+&kp TAB         &trans  &trans  &trans        &trans     &trans              &trans                    &trans  &trans  &trans  &trans  &trans  &trans
+&kp LEFT_SHIFT  &trans  &trans  &trans        &trans     &trans  &trans      &hold_to 0 ENTER  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans          &trans  &trans  &trans        &trans     &trans  &kp ESCAPE  &trans                    &trans  &trans  &trans  &trans  &trans  &trans
+                                &kp LEFT_ALT  &kp SPACE  &mo 6                                         &trans  &trans  &trans
             >;
         };
 
         raise_layer {
-            display-name = "12#?";
+            display-name = "NumRow";
             bindings = <
 &trans  &mt EXCL NUMBER_1  &mt AT NUMBER_2  &mt HASH NUMBER_3  &mt DOLLAR NUMBER_4  &mt PERCENT N5                    &trans          &mt CARET NUMBER_6  &mt AMPERSAND N7     &mt ASTERISK N8       &mt LEFT_PARENTHESIS N9  &mt RIGHT_PARENTHESIS N0  &trans
 &trans  &trans             &trans           &trans             &trans               &trans                    &trans  &trans  &trans  &trans              &mt UNDER MINUS      &mt PLUS EQUAL        &trans                   &trans                    &trans
@@ -167,7 +265,7 @@
             display-name = "NavPad";
             bindings = <
 &trans  &trans          &kp HOME        &kp UP_ARROW    &kp END          &kp PAGE_UP                            &trans          &kp KP_SUBTRACT  &kp KP_NUMBER_7  &kp KP_NUMBER_8  &kp KP_NUMBER_9  &kp KP_NUMLOCK  &trans
-&trans  &kp LEFT_SHIFT  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &kp PAGE_DOWN                  &trans  &trans  &trans  &kp KP_PLUS      &kp KP_NUMBER_4  &kp KP_NUMBER_5  &kp KP_NUMBER_6  &trans          &trans
+&kp CAPS &kp LEFT_SHIFT  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &kp PAGE_DOWN                  &trans  &trans  &trans  &kp KP_PLUS      &kp KP_NUMBER_4  &kp KP_NUMBER_5  &kp KP_NUMBER_6  &trans          &trans
 &trans  &kp LCTRL       &kp LEFT_ALT    &mkp MB4        &mkp MB5         &kp PRINTSCREEN  &kp C_MUTE            &trans          &kp KP_NUMBER_0  &kp KP_NUMBER_1  &kp KP_NUMBER_2  &kp KP_NUMBER_3  &kp KP_DOT      &trans
                                         &trans          &trans           &trans                                                 &trans           &trans           &trans
             >;
@@ -176,12 +274,12 @@
         };
 
         mouse_fn_layer {
-            display-name = "Mouse&Fn";
+            display-name = "MouseFn";
             bindings = <
-&kp F1  &kp F2  &kp F3          &kp F4          &kp F5           &kp F6                                           &mmv MOVE_UP                     &kp F7    &kp F8    &kp F9          &kp F10  &kp F11  &kp F12
-&trans  &trans  &mkp MB1        &mmv MOVE_UP    &mkp MB2         &msc SCRL_DOWN                   &mmv MOVE_LEFT  &none           &mmv MOVE_RIGHT  &mkp MB1  &mkp MB2  &msc SCRL_UP    &kp F7   &kp F8   &trans
-&trans  &trans  &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_RIGHT  &msc SCRL_RIGHT  &kp LEFT_GUI                    &mmv MOVE_DOWN                   &trans    &trans    &msc SCRL_DOWN  &kp F3   &kp F4   &trans
-                                &trans          &trans           &trans                                                                            &trans    &trans    &trans
+&trans  &kp F1     &kp F2          &kp F3          &kp F4           &kp F5                          &mmv MOVE_UP                     &kp F6    &kp F7    &kp F8          &kp F9    &kp F10   &kp F11
+&trans  &mkp MCLK  &mkp MB1        &mmv MOVE_UP    &mkp MB2         &msc SCRL_UP    &mmv MOVE_LEFT  &none           &mmv MOVE_RIGHT  &mkp MB1  &mkp MB2  &msc SCRL_UP    &mkp MB4  &mkp MB5  &kp F12
+&trans  &trans     &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_RIGHT  &msc SCRL_DOWN  &kp LEFT_GUI    &mmv MOVE_DOWN                   &trans    &trans    &msc SCRL_DOWN  &trans    &trans    &tog 4
+                                   &trans          &trans           &trans                                                           &trans    &trans    &trans
             >;
 
             sensor-bindings = <&scroll_encoder_horizontal>;
@@ -190,13 +288,24 @@
         setting_layer {
             display-name = "Setting";
             bindings = <
-&sys_reset       &bootloader      &rotate_screen   &none            &none            &bt BT_CLR_ALL                             &mmv MOVE_UP                     &bt BT_CLR_ALL   &none            &none            &none       &bootloader                     &sys_reset
-&rgb_ug RGB_TOG  &rgb_ug RGB_EFF  &rgb_ug RGB_SPI  &rgb_ug RGB_SPD  &rgb_ug RGB_BRI  &rgb_ug RGB_BRD            &mmv MOVE_LEFT  &mkp LCLK       &mmv MOVE_RIGHT  &rgb_ug RGB_HUI  &rgb_ug RGB_HUD  &rgb_ug RGB_SAI  &rgb_ug RGB_SAD  &rgb_ug RGB_COLOR_HSB(0,0,100)  &rgb_ug RGB_TOG
-&out OUT_USB     &out OUT_BLE     &none            &bt BT_SEL 0     &bt BT_PRV       &bt BT_NXT       &trans                    &mmv MOVE_DOWN                   &bt BT_NXT       &bt BT_PRV       &bt BT_SEL 0     &none            &out OUT_BLE                    &out OUT_USB
-                                                   &trans           &trans           &trans                                                                      &trans           &trans           &trans
+&hold_reset 0 0      &hold_boot 0 0   &rotate_screen  &none         &screen_page 0   &none                         &mmv MOVE_UP                     &none         &screen_page 0   &none         &rotate_screen  &hold_boot 0 0   &hold_reset 0 0
+&none                &bt_device 2     &bt_device 1    &bt_device 0  &out OUT_USB     &bt_device 3  &mmv MOVE_LEFT  &mkp LCLK       &mmv MOVE_RIGHT  &bt_device 3  &out OUT_USB     &bt_device 0  &bt_device 1    &bt_device 2     &none
+&hold_clear_all 0 0  &hold_clear 0 0  &none           &none         &rgb_ug RGB_TOG  &none         &trans          &mmv MOVE_DOWN                   &none         &rgb_ug RGB_TOG  &none         &none           &hold_clear 0 0  &hold_clear_all 0 0
+                                                      &trans        &trans           &trans                                                         &trans        &trans           &trans
             >;
 
-            sensor-bindings = <&scroll_encoder>;
+            sensor-bindings = <&page_encoder>;
+        };
+
+        /* Held from Gaming: plain numbers, no hold-tap delay. */
+        game_row_layer {
+            display-name = "GameRow";
+            bindings = <
+&trans  &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &kp NUMBER_4  &kp NUMBER_5          &trans          &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &trans        &trans        &trans        &trans        &trans        &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+&trans  &kp NUMBER_6  &kp NUMBER_7  &kp NUMBER_8  &kp NUMBER_9  &kp NUMBER_0  &trans  &trans          &trans  &trans  &trans  &trans  &trans  &trans
+                                    &trans        &trans        &trans                                &trans  &trans  &trans
+            >;
         };
     };
 
