@@ -98,6 +98,8 @@ extern const lv_img_dsc_t dongle_icon_caps, dongle_icon_num;
 
 static inline void dongle_icon_color(lv_obj_t *img, uint32_t color) {
     lv_obj_set_style_img_recolor(img, lv_color_hex(color), LV_PART_MAIN);
+    /* LVGL reads the recolor only when its opacity is set; otherwise the icon is black. */
+    lv_obj_set_style_img_recolor_opa(img, LV_OPA_COVER, LV_PART_MAIN);
 }
 
 /* Changes a label only when needed, so nothing is redrawn for the same text. */
