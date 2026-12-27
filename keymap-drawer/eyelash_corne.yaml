@@ -1,6 +1,6 @@
 layout: {zmk_keyboard: eyelash_corne}
 layers:
-  Qwerty:
+  Typing:
   - $$mdi:keyboard-esc$$
   - Q
   - W
@@ -14,14 +14,14 @@ layers:
   - O
   - P
   - {t: '`', s: '~'}
-  - '&td0'
+  - $$mdi:apple-keyboard-shift$$
   - A
   - S
   - D
   - F
   - G
   - $$mdi:arrow-left-bold$$
-  - {t: Gaming, h: toggle}
+  - {t: '$$mdi:keyboard-return$$', h: Gaming}
   - $$mdi:arrow-right-bold$$
   - H
   - J
@@ -42,15 +42,15 @@ layers:
   - {t: ',', h: <, s: <}
   - {t: ., h: '>'}
   - {t: /, h: '?', s: '?'}
-  - {t: Mouse&Fn, h: toggle}
+  - '&layer_lock 4'
   - $$mdi:apple-keyboard-option$$
   - {t: '$$mdi:keyboard-space$$', h: NavPad}
-  - {t: '$$mdi:keyboard-tab$$', h: '12#?'}
-  - {t: '$$mdi:keyboard-return$$', h: '12#?'}
+  - {t: '$$mdi:keyboard-tab$$', h: NumRow}
+  - {t: '$$mdi:keyboard-return$$', h: NumRow}
   - {t: '$$mdi:backspace$$', h: NavPad}
   - $$mdi:backspace-reverse-outline$$
   Gaming:
-  - {t: '$$mdi:transfer$$', type: trans}
+  - $$mdi:keyboard-tab$$
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -70,7 +70,7 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - {t: Qwerty, h: toggle}
+  - {t: '$$mdi:keyboard-return$$', h: Typing}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -84,7 +84,7 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  - $$mdi:keyboard-tab$$
+  - $$mdi:keyboard-esc$$
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -94,11 +94,11 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - $$mdi:apple-keyboard-option$$
   - $$mdi:keyboard-space$$
-  - 12#?
+  - GameRow
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
-  12#?:
+  NumRow:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '1', h: '!'}
   - {t: '2', h: '@'}
@@ -161,7 +161,7 @@ layers:
   - KP 9
   - KP NUMLOCK
   - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
+  - $$mdi:apple-keyboard-caps$$
   - $$mdi:apple-keyboard-shift$$
   - $$mdi:arrow-left-bold$$
   - $$mdi:arrow-down-bold$$
@@ -196,49 +196,49 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {type: held alternate}
   - {t: '$$mdi:transfer$$', type: trans}
-  Mouse&Fn:
+  MouseFn:
+  - {t: '$$mdi:transfer$$', type: trans}
   - F1
   - F2
   - F3
   - F4
   - F5
-  - F6
   - {t: '$$mdi:menu-up$$', s: '$$mdi:mouse$$'}
+  - F6
   - F7
   - F8
   - F9
   - F10
   - F11
-  - F12
   - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
+  - $$mdi:mouse-scroll-wheel$$
   - '&mkp MB1'
   - {t: '$$mdi:menu-up$$', s: '$$mdi:mouse$$'}
   - '&mkp MB2'
-  - $$mdi:pan-down$$
+  - $$mdi:pan-up$$
   - {t: '$$mdi:menu-left$$', s: '$$mdi:mouse$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:menu-right$$', s: '$$mdi:mouse$$'}
   - '&mkp MB1'
   - '&mkp MB2'
   - $$mdi:pan-up$$
-  - F7
-  - F8
-  - {t: '$$mdi:transfer$$', type: trans}
+  - '&mkp MB4'
+  - '&mkp MB5'
+  - F12
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:menu-left$$', s: '$$mdi:mouse$$'}
   - {t: '$$mdi:menu-down$$', s: '$$mdi:mouse$$'}
   - {t: '$$mdi:menu-right$$', s: '$$mdi:mouse$$'}
-  - $$mdi:pan-right$$
+  - $$mdi:pan-down$$
   - $$mdi:apple-keyboard-command$$
   - {t: '$$mdi:menu-down$$', s: '$$mdi:mouse$$'}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - $$mdi:pan-down$$
-  - F3
-  - F4
   - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: MouseFn, h: toggle}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
@@ -246,74 +246,134 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   Setting:
-  - {t: '$$mdi:backup-restore$$', type: bootloader}
-  - $$mdi:progress-download$$
+  - {t: '$$mdi:minus-circle-outline$$', h: '$$mdi:backup-restore$$'}
+  - {t: '$$mdi:minus-circle-outline$$', h: '$$mdi:progress-download$$'}
   - '&rotate_screen'
   - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - '&screen_page'
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - BT CLR ALL
   - {t: '$$mdi:menu-up$$', s: '$$mdi:mouse$$'}
-  - BT CLR ALL
   - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - '&screen_page'
   - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - '&rotate_screen'
+  - {t: '$$mdi:minus-circle-outline$$', h: '$$mdi:progress-download$$'}
+  - {t: '$$mdi:minus-circle-outline$$', h: '$$mdi:backup-restore$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - $$mdi:progress-download$$
-  - {t: '$$mdi:backup-restore$$', type: bootloader}
-  - RGB TOG
-  - RGB EFF
-  - RGB SPI
-  - RGB SPD
-  - RGB BRI
-  - RGB BRD
+  - '&bt_device 2'
+  - '&bt_device 1'
+  - '&bt_device'
+  - OUT USB
+  - '&bt_device 3'
   - {t: '$$mdi:menu-left$$', s: '$$mdi:mouse$$'}
   - $$mdi:mouse-left-click-outline$$
   - {t: '$$mdi:menu-right$$', s: '$$mdi:mouse$$'}
-  - RGB HUI
-  - RGB HUD
-  - RGB SAI
-  - RGB SAD
-  - RGB COLOR HSB(0,0,100)
-  - RGB TOG
+  - '&bt_device 3'
   - OUT USB
-  - OUT BLE
+  - '&bt_device'
+  - '&bt_device 1'
+  - '&bt_device 2'
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - {h: '1', s: '$$mdi:bluetooth-connect$$'}
-  - {h: '$$mdi:arrow-up-bold$$', s: '$$mdi:bluetooth-connect$$'}
-  - {h: '$$mdi:arrow-down-bold$$', s: '$$mdi:bluetooth-connect$$'}
+  - {t: '$$mdi:minus-circle-outline$$', h: '&bt_clear_every'}
+  - {t: '$$mdi:minus-circle-outline$$', h: '&bt_clear_this'}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - RGB TOG
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:menu-down$$', s: '$$mdi:mouse$$'}
-  - {h: '$$mdi:arrow-down-bold$$', s: '$$mdi:bluetooth-connect$$'}
-  - {h: '$$mdi:arrow-up-bold$$', s: '$$mdi:bluetooth-connect$$'}
-  - {h: '1', s: '$$mdi:bluetooth-connect$$'}
   - {t: '$$mdi:minus-circle-outline$$', type: none}
-  - OUT BLE
-  - OUT USB
+  - RGB TOG
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', type: none}
+  - {t: '$$mdi:minus-circle-outline$$', h: '&bt_clear_this'}
+  - {t: '$$mdi:minus-circle-outline$$', h: '&bt_clear_every'}
   - {t: '$$mdi:transfer$$', type: trans}
   - {type: held}
   - {type: held}
   - {type: held}
   - {type: held}
+  - {t: '$$mdi:transfer$$', type: trans}
+  GameRow:
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  - '5'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '6'
+  - '7'
+  - '8'
+  - '9'
+  - '0'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {type: held}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
 combos:
 - p: [1, 15, 29]
   k: '&soft_off'
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [0, 1]
   k: $$mdi:apple-keyboard-command$$
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [11, 12]
   k: {t: '`', s: '~'}
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [3, 4]
   k: {t: '[', s: '{'}
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [8, 9]
   k: {t: ']', s: '}'}
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [16, 17]
   k: (
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [23, 24]
   k: )
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [31, 32]
   k: '{'
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [37, 38]
   k: '}'
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [5, 7]
   k: {t: \, s: '|'}
+  l: [Typing, NumRow, NavPad, MouseFn]
 - p: [18, 22]
   k: '|'
+  l: [Typing, NumRow, NavPad, MouseFn]
