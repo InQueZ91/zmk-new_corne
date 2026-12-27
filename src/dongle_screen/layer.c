@@ -64,6 +64,8 @@ static void bottom_update_cb(struct bottom_state s) {
     if (layer_label == NULL) {
         return;
     }
+    dongle_pages_set_layer(s.index, !s.locked && s.index != LAYER_TYPING);
+
     uint32_t bg = s.locked ? COLOR_LOCK : COLOR_BAR;
     uint32_t ink = s.locked || s.index == LAYER_TYPING ? COLOR_TEXT : COLOR_BLE;
 

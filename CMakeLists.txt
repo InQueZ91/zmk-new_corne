@@ -19,6 +19,7 @@ if(CONFIG_CORNE_DONGLE_SCREEN)
     src/dongle_screen/popup.c
     src/dongle_screen/state.c
     src/dongle_screen/pages.c
+    src/dongle_screen/keys.c
     src/dongle_screen/connections.c
     src/dongle_screen/hold_keys.c
   )

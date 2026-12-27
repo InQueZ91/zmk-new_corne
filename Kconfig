@@ -10,6 +10,7 @@ config CORNE_DONGLE_SCREEN
     select LV_USE_IMG
     select HWINFO
     select ZMK_HID_INDICATORS
+    select LV_FONT_MONTSERRAT_8
     select LV_FONT_MONTSERRAT_12
     select LV_FONT_MONTSERRAT_14
     select LV_FONT_MONTSERRAT_18

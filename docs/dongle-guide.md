@@ -23,7 +23,7 @@ Written for future me. Branch: `dongle`. The old standalone setup is the tag `pr
 |---|---|
 | `config/eyelash_corne.keymap` | The keymap (shared by halves and dongle) |
 | `config/boards/shields/corne_dongle/` | Dongle shield: `.overlay` (pins, display), `.conf` (settings), layout |
-| `src/dongle_screen/` | Screen code: `status_screen.c`, `halves.c` (battery), `output.c` (USB/BT), `layer.c` (bottom bar), `pages.c`, `cat.c` (typing cat), `connections.c`, `popup.c`, `hold_keys.c` (progress of long holds), `state.c` (what is remembered), `icons.c`, `reset_reason.c`, `rotate.c` |
+| `src/dongle_screen/` | Screen code: `status_screen.c`, `halves.c` (battery), `output.c` (USB/BT), `layer.c` (bottom bar), `pages.c` (modes and dots), `cat.c` (typing cat), `keys.c` (key layout), `connections.c`, `popup.c`, `hold_keys.c` (progress of long holds), `state.c` (what is remembered), `icons.c`, `reset_reason.c`, `rotate.c` |
 | `src/behaviors/layer_hold_lock.c` | The `&layer_lock` key: hold for a layer, hold 1 s to lock it |
 | `src/dongle_screen/cat_frames.c` | **Generated** cat pictures. Do not edit by hand |
 | `cat/base.png` | The hand-drawn character (160x84, both hands down). Source of all 5 poses |
@@ -98,7 +98,7 @@ Skipping the reset on any one of the three can leave a stale pairing and the hal
 │ [78]          USB  PC           [92] │  left battery, connection, right battery
 ├──────────────────────────────────────┤
 │                                      │
-│       typing cat or connections      │  160x84, pop-ups appear here
+│    typing cat, keys or connections   │  160x84, pop-ups appear here
 │                                      │
 ├══════════════════════════════════════┤
 │ (icon) Typing                 [A][1] │  layer, Caps Lock, Num Lock
@@ -110,7 +110,12 @@ Skipping the reset on any one of the three can leave a stale pairing and the hal
 - **Connection:** where your typing goes. USB icon white when the PC has the keyboard, grey if only powered. Bluetooth icon blue when connected, amber when not. The names are set in `corne_dongle.conf` (`CONFIG_CORNE_DONGLE_NAME_*`), because ZMK does not know the device's own name. About 8 letters fit.
 - **Layer:** white = Typing, blue = on while you hold a key, whole bar purple = locked until you leave it (Gaming, MouseFn). The bar turns purple at the moment MouseFn locks.
 - **A and 1:** Caps Lock and Num Lock. Outline = off, filled = on. The computer reports these. A Bluetooth device paired before this version may need to be paired again before it does.
-- **Pages:** on the Setting layer, turn the knob or press R or U to switch between the character and the connections page. The page is remembered after a restart.
+- **Modes:** on the Setting layer, turn the knob or press R or U to change what the middle shows. The choice is remembered after a restart. The four dots show which one is on; over the character they disappear after 2 s.
+  1. *Auto* (default): the character. Hold a layer key for about half a second and the key layout appears; let go and it goes away. A locked layer (Gaming, MouseFn) shows the character.
+  2. *Character*: always the character.
+  3. *Keys*: always the key layout of the active layer.
+  4. *Connections*: see below.
+- **Key layout:** read from the keymap, so it follows your changes. It shows what a tap does, not holds. A small dot means the key does the same as on the layer below, or nothing. `M` = mouse, `Sc` = scroll, `Fn` = changes layer, `?` = a behavior `keys.c` has no label for. The joystick and the knob are not shown.
 - **Connections page:** *Active* = typing goes there, *Connected* = connected but not in use, *Waiting* = selected but not connected, *Pairing* = selected and ready to pair, *Saved* = paired before, *Empty* = free slot. *Running* is the time since the dongle started.
 - **Pop-ups:** blue = information, amber = warning, red = problem or a dangerous key being held.
   - Switching device. *Not connected* means typing still goes to USB, if it is plugged in.
@@ -197,5 +202,4 @@ Limits: the firmware format allows 16 colours; the script folds the art down to 
 - Dongle self-restarts: cause unknown.
 - Backlight dimming / idle-off: not done. BLK is driven straight from a GPIO; a transistor is advisable for dimming.
 - SD card on the display board (to change pictures without flashing): idea only, nothing built. Needs 2 extra wires and is the riskiest part.
-- Screen: a page that shows the keys of the active layer, and an Auto mode that shows it while a layer key is held. Agreed, not built.
 - Versions: ZMK v0.3.0, Zephyr 3.5. Board names use the old style (`nice_nano_v2`).

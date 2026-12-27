@@ -143,7 +143,11 @@ void dongle_state_set_rotated(bool rotated);
 
 /* Pages of the middle strip (pages.c). */
 void dongle_pages_init(lv_obj_t *middle);
+/* The active layer, and whether a key is holding it on (not Typing, not locked). */
+void dongle_pages_set_layer(uint8_t index, bool held);
 void dongle_connections_init(lv_obj_t *page);
+void dongle_keys_init(lv_obj_t *page);
+void dongle_keys_set_layer(uint8_t index);
 void dongle_connections_set_visible(bool visible);
 
 void dongle_output_init(lv_obj_t *top_bar);
