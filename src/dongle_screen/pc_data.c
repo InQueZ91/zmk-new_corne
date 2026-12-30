@@ -1,6 +1,7 @@
 /*
- * Time and weather from the PC (pc-sync/dongle_sync.ps1), over a second USB HID interface that
- * is separate from the keyboard. The PC sends one 16-byte output report every few seconds:
+ * Time and weather from the PC (pc-sync/dongle_sync.ps1). It arrives over a second USB HID
+ * interface that is separate from the keyboard, or over Bluetooth (pc_data_ble.c).
+ * The PC sends one 16-byte message every few seconds:
  *
  *   0      magic 0x43
  *   1      version 1
@@ -59,15 +60,8 @@ struct dongle_pc_data dongle_pc_data_get(void) {
     return copy;
 }
 
-static int set_report_cb(const struct device *dev, struct usb_setup_packet *setup, int32_t *len,
-                         uint8_t **data) {
-    ARG_UNUSED(dev);
-    const uint8_t *report = *data;
-
-    if ((setup->wValue >> 8) != REPORT_TYPE_OUTPUT) {
-        return -ENOTSUP;
-    }
-    if (*len != REPORT_SIZE || report[0] != MAGIC || report[1] != VERSION) {
+int dongle_pc_data_receive(const uint8_t *report, size_t len) {
+    if (len != REPORT_SIZE || report[0] != MAGIC || report[1] != VERSION) {
         return -EINVAL;
     }
 
@@ -88,6 +82,15 @@ static int set_report_cb(const struct device *dev, struct usb_setup_packet *setu
 
     dongle_clock_refresh();
     return 0;
+}
+
+static int set_report_cb(const struct device *dev, struct usb_setup_packet *setup, int32_t *len,
+                         uint8_t **data) {
+    ARG_UNUSED(dev);
+    if ((setup->wValue >> 8) != REPORT_TYPE_OUTPUT) {
+        return -ENOTSUP;
+    }
+    return dongle_pc_data_receive(*data, *len);
 }
 
 static const struct hid_ops ops = {.set_report = set_report_cb};

@@ -6,7 +6,7 @@ config CORNE_DONGLE_SCREEN
     depends on ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
     depends on ZMK_SPLIT_ROLE_CENTRAL && ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
     depends on SETTINGS
-    depends on ZMK_USB
+    depends on ZMK_USB && ZMK_BLE
     select LV_USE_LABEL
     select LV_USE_IMG
     select HWINFO

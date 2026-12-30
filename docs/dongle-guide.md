@@ -23,7 +23,7 @@ Written for future me. Branch: `dongle`. The old standalone setup is the tag `pr
 |---|---|
 | `config/eyelash_corne.keymap` | The keymap (shared by halves and dongle) |
 | `config/boards/shields/corne_dongle/` | Dongle shield: `.overlay` (pins, display), `.conf` (settings), layout |
-| `src/dongle_screen/` | Screen code: `status_screen.c`, `halves.c` (battery), `output.c` (USB/BT), `layer.c` (bottom bar), `pages.c` (modes and dots), `cat.c` (typing cat), `clock_weather.c` (time and weather beside it), `pc_data.c` (receives them from the PC), `keys.c` (key layout), `connections.c`, `popup.c`, `hold_keys.c` (progress of long holds), `state.c` (what is remembered), `icons.c`, `reset_reason.c`, `rotate.c` |
+| `src/dongle_screen/` | Screen code: `status_screen.c`, `halves.c` (battery), `output.c` (USB/BT), `layer.c` (bottom bar), `pages.c` (modes and dots), `cat.c` (typing cat), `clock_weather.c` (time and weather beside it), `pc_data.c` and `pc_data_ble.c` (receive them from the PC over USB and Bluetooth), `keys.c` (key layout), `connections.c`, `popup.c`, `hold_keys.c` (progress of long holds), `state.c` (what is remembered), `icons.c`, `reset_reason.c`, `rotate.c` |
 | `src/behaviors/layer_hold_lock.c` | The `&layer_lock` key: hold for a layer, hold 1 s to lock it |
 | `src/dongle_screen/cat_frames.c` | **Generated** cat pictures. Do not edit by hand |
 | `cat/base.png` | The hand-drawn character (160x84, both hands down). Source of all 5 poses |
@@ -102,11 +102,12 @@ Run once, in PowerShell, from the repo folder:
 powershell -ExecutionPolicy Bypass -File pc-sync\dongle_sync.ps1 -Install
 ```
 
-It starts right away and at every sign-in, hidden. It sends the time every 15 s over USB (so it also works while typing over Bluetooth, as long as the dongle is plugged into this PC) and gets the weather every 30 minutes from open-meteo.com for where the PC is now. Windows gives the location (Settings > Privacy & security > Location must be on, also for desktop apps); open-meteo.com receives it rounded to about 10 km. Add `-Fahrenheit` for Fahrenheit.
+It starts right away and at every sign-in, hidden. It sends the time every 15 s: over USB when the dongle is plugged into this PC, otherwise over Bluetooth when the dongle is paired with this PC and connected. It gets the weather every 30 minutes from open-meteo.com for where the PC is now. Windows gives the location (Settings > Privacy & security > Location must be on, also for desktop apps); open-meteo.com receives it rounded to about 10 km. Add `-Fahrenheit` for Fahrenheit.
 
 - Fixed place instead: `-Install -City "London"`. Run `-Install` again without it to go back.
 - After moving the repo folder, run `-Install` again.
-- Test: `-Once` sends one message and says whether the dongle was found.
+- Test: `-Once` sends one message and says whether it went over USB or Bluetooth.
+- Bluetooth not found after updating from a firmware without this service: Windows may remember the old list of services. Remove the dongle in Windows Bluetooth settings, clear that slot on the dongle (Setting layer), and pair again.
 - Remove: `-Uninstall`.
 
 ### What it shows

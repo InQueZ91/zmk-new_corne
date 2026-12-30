@@ -1,5 +1,6 @@
 <#
-Sends the PC's time and the local weather to the Corne dongle's screen over USB.
+Sends the PC's time and the local weather to the Corne dongle's screen: over USB when it is
+plugged into this PC, otherwise over Bluetooth when it is paired and connected.
 Works in the Windows PowerShell 5.1 that comes with Windows; nothing to install.
 
   .\dongle_sync.ps1 -Install      start now and at every sign-in, weather for where this PC is
@@ -29,6 +30,14 @@ $SettingsFile = Join-Path $env:APPDATA 'corne-dongle-sync.json'
 $Shortcut = Join-Path ([Environment]::GetFolderPath('Startup')) 'Corne dongle sync.lnk'
 $MutexName = 'Local\CorneDongleSync'
 $StopEventName = 'Local\CorneDongleSyncStop'
+
+# Both also in src/dongle_screen/pc_data_ble.c
+$BluetoothService = [Guid]'8f3d4301-6c1e-4b7a-9d52-2a7c0e5b9143'
+$BluetoothMessage = [Guid]'8f3d4302-6c1e-4b7a-9d52-2a7c0e5b9143'
+
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+[void][Windows.Devices.Bluetooth.GenericAttributeProfile.GattDeviceService, Windows.Devices.Bluetooth, ContentType = WindowsRuntime]
+[void][Windows.Devices.Enumeration.DeviceInformation, Windows.Devices.Enumeration, ContentType = WindowsRuntime]
 
 Add-Type -TypeDefinition @'
 using System;
@@ -91,6 +100,46 @@ public static class DongleHid {
     }
 }
 '@
+
+# The Bluetooth functions of Windows answer later ("async"); this waits for the answer.
+function Wait-WinRt($Operation, [Type]$ResultType) {
+    $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+        $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and
+        $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+    } | Select-Object -First 1
+    $task = $asTask.MakeGenericMethod($ResultType).Invoke($null, @($Operation))
+    if (-not $task.Wait(10000)) { throw 'Bluetooth did not answer.' }
+    $task.Result
+}
+
+# False when no paired dongle with this firmware is connected. Never wakes or connects one.
+function Send-Bluetooth([byte[]]$Payload) {
+    $sent = $false
+    $selector = [Windows.Devices.Bluetooth.GenericAttributeProfile.GattDeviceService]::GetDeviceSelectorFromUuid($BluetoothService)
+    $found = Wait-WinRt ([Windows.Devices.Enumeration.DeviceInformation]::FindAllAsync($selector)) ([Windows.Devices.Enumeration.DeviceInformationCollection])
+    foreach ($info in $found) {
+        $service = Wait-WinRt ([Windows.Devices.Bluetooth.GenericAttributeProfile.GattDeviceService]::FromIdAsync($info.Id)) ([Windows.Devices.Bluetooth.GenericAttributeProfile.GattDeviceService])
+        if (-not $service) { continue }
+        try {
+            if ($service.Device.ConnectionStatus -ne 'Connected') { continue }
+            $result = Wait-WinRt ($service.GetCharacteristicsForUuidAsync($BluetoothMessage)) ([Windows.Devices.Bluetooth.GenericAttributeProfile.GattCharacteristicsResult])
+            foreach ($characteristic in $result.Characteristics) {
+                $buffer = [System.Runtime.InteropServices.WindowsRuntime.WindowsRuntimeBufferExtensions]::AsBuffer($Payload)
+                $status = Wait-WinRt ($characteristic.WriteValueAsync($buffer)) ([Windows.Devices.Bluetooth.GenericAttributeProfile.GattCommunicationStatus])
+                if ($status -eq 'Success') { $sent = $true }
+            }
+        } finally {
+            $service.Dispose()
+        }
+    }
+    $sent
+}
+
+# Returns how the message went out: 'USB', 'Bluetooth', or nothing when no dongle was found.
+function Send-Report([byte[]]$Payload) {
+    if ([DongleHid]::Send($Payload)) { return 'USB' }
+    if (Send-Bluetooth $Payload) { return 'Bluetooth' }
+}
 
 # Numbers of enum dongle_weather in dongle_screen.h, from the WMO codes Open-Meteo uses.
 function Get-WeatherIcon([int]$Code, [bool]$IsDay) {
@@ -225,10 +274,11 @@ function Send-Once {
         $where = if ($settings.City) { $settings.City } else { 'your location' }
         "Weather for ${where}: $($weather.Temp) now, $($weather.Low) to $($weather.High), icon $($weather.Icon)"
     }
-    if ([DongleHid]::Send((New-Report (Get-Date) $weather))) {
-        'Sent to the dongle.'
+    $way = Send-Report (New-Report (Get-Date) $weather)
+    if ($way) {
+        "Sent to the dongle over $way."
     } else {
-        'No dongle found. Is it plugged into this PC, with the new firmware?'
+        'No dongle found. Is it plugged into this PC or connected over Bluetooth, with the new firmware?'
     }
 }
 
@@ -251,7 +301,10 @@ function Start-Loop {
                 }
             }
             [TimeZoneInfo]::ClearCachedData() # notice a changed time zone
-            [void][DongleHid]::Send((New-Report ([DateTime]::Now) $weather))
+            try {
+                [void](Send-Report (New-Report ([DateTime]::Now) $weather))
+            } catch { # e.g. Bluetooth was just turned off: try again next time
+            }
         } until ($stop.WaitOne($SendEverySeconds * 1000))
     } finally {
         $stop.Dispose()

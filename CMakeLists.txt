@@ -14,6 +14,7 @@ if(CONFIG_CORNE_DONGLE_SCREEN)
     src/dongle_screen/cat_frames.c
     src/dongle_screen/clock_weather.c
     src/dongle_screen/pc_data.c
+    src/dongle_screen/pc_data_ble.c
     src/dongle_screen/reset_reason.c
     src/dongle_screen/rotate.c
     src/dongle_screen/icons.c

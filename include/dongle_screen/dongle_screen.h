@@ -167,6 +167,8 @@ struct dongle_pc_data {
     int8_t temp, low, high;
 };
 struct dongle_pc_data dongle_pc_data_get(void);
+/* A message from the PC, over USB or Bluetooth. 0, or -EINVAL if it is not a valid one. */
+int dongle_pc_data_receive(const uint8_t *report, size_t len);
 
 /* Time and weather beside the character (clock_weather.c). Refresh can be called anywhere. */
 void dongle_clock_init(lv_obj_t *page);
