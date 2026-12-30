@@ -99,12 +99,13 @@ Skipping the reset on any one of the three can leave a stale pairing and the hal
 Run once, in PowerShell, from the repo folder:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File pc-sync\dongle_sync.ps1 -Install -City "London"
+powershell -ExecutionPolicy Bypass -File pc-sync\dongle_sync.ps1 -Install
 ```
 
-It starts right away and at every sign-in, hidden. It sends the time every 15 s over USB (so it also works while typing over Bluetooth, as long as the dongle is plugged into this PC) and gets the weather every 30 minutes from open-meteo.com, which receives the city name once and then a position rounded to about 10 km. Add `-Fahrenheit` for Fahrenheit.
+It starts right away and at every sign-in, hidden. It sends the time every 15 s over USB (so it also works while typing over Bluetooth, as long as the dongle is plugged into this PC) and gets the weather every 30 minutes from open-meteo.com for where the PC is now. Windows gives the location (Settings > Privacy & security > Location must be on, also for desktop apps); open-meteo.com receives it rounded to about 10 km. Add `-Fahrenheit` for Fahrenheit.
 
-- Change the city: run `-Install` again. Also do that after moving the repo folder.
+- Fixed place instead: `-Install -City "London"`. Run `-Install` again without it to go back.
+- After moving the repo folder, run `-Install` again.
 - Test: `-Once` sends one message and says whether the dongle was found.
 - Remove: `-Uninstall`.
 

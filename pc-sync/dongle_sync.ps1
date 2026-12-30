@@ -2,18 +2,19 @@
 Sends the PC's time and the local weather to the Corne dongle's screen over USB.
 Works in the Windows PowerShell 5.1 that comes with Windows; nothing to install.
 
-  .\dongle_sync.ps1 -Install -City "London"   choose the city, start now and at every sign-in
-  .\dongle_sync.ps1 -Once                     send once and show what was sent
-  .\dongle_sync.ps1 -Uninstall                stop, and don't start at sign-in any more
+  .\dongle_sync.ps1 -Install      start now and at every sign-in, weather for where this PC is
+  .\dongle_sync.ps1 -Once         send once and show what was sent
+  .\dongle_sync.ps1 -Uninstall    stop, and don't start at sign-in any more
 
-Add -Fahrenheit to -Install for Fahrenheit. The weather comes from open-meteo.com (free, no
-account). It receives the city name once, then a position rounded to about 10 km.
+With -Install, add -City "Name" for a fixed place instead, or -Fahrenheit for Fahrenheit.
+The location comes from Windows (Settings > Privacy & security > Location). The weather comes
+from open-meteo.com (free, no account), which receives the position rounded to about 10 km.
 The message format is described in src/dongle_screen/pc_data.c.
 #>
 [CmdletBinding(DefaultParameterSetName = 'Run')]
 param(
     [Parameter(ParameterSetName = 'Install', Mandatory)][switch]$Install,
-    [Parameter(ParameterSetName = 'Install', Mandatory)][string]$City,
+    [Parameter(ParameterSetName = 'Install')][string]$City,
     [Parameter(ParameterSetName = 'Install')][switch]$Fahrenheit,
     [Parameter(ParameterSetName = 'Uninstall', Mandatory)][switch]$Uninstall,
     [Parameter(ParameterSetName = 'Once', Mandatory)][switch]$Once
@@ -106,10 +107,31 @@ function ConvertTo-Invariant([double]$Number) {
     $Number.ToString('0.0', [Globalization.CultureInfo]::InvariantCulture)
 }
 
+# Where this PC is now, from Windows. Asked again for every weather update, so it follows a laptop.
+function Get-CurrentPlace {
+    Add-Type -AssemblyName System.Device
+    $watcher = New-Object System.Device.Location.GeoCoordinateWatcher
+    try {
+        [void]$watcher.TryStart($true, [TimeSpan]::FromSeconds(10))
+        for ($i = 0; $i -lt 60 -and $watcher.Position.Location.IsUnknown; $i++) {
+            if ($watcher.Permission -eq 'Denied') { break }
+            Start-Sleep -Milliseconds 500
+        }
+        $location = $watcher.Position.Location
+        if ($location.IsUnknown) {
+            throw 'Windows gave no location. Turn on Settings > Privacy & security > Location, with "Let desktop apps access your location", or use -City.'
+        }
+        [pscustomobject]@{ Latitude = $location.Latitude; Longitude = $location.Longitude }
+    } finally {
+        $watcher.Dispose()
+    }
+}
+
 function Get-Weather($Settings) {
+    $place = if ($Settings.City) { $Settings } else { Get-CurrentPlace }
     $unit = if ($Settings.Fahrenheit) { 'fahrenheit' } else { 'celsius' }
     $url = 'https://api.open-meteo.com/v1/forecast?latitude={0}&longitude={1}&temperature_unit={2}' -f
-        (ConvertTo-Invariant $Settings.Latitude), (ConvertTo-Invariant $Settings.Longitude), $unit
+        (ConvertTo-Invariant $place.Latitude), (ConvertTo-Invariant $place.Longitude), $unit
     $url += '&current=temperature_2m,weather_code,is_day' +
         '&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1'
     $r = Invoke-RestMethod -Uri $url -TimeoutSec 20
@@ -168,17 +190,22 @@ function Stop-Running {
 }
 
 function Install-Sync {
-    $url = 'https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + [Uri]::EscapeDataString($City)
-    $place = @((Invoke-RestMethod -Uri $url -TimeoutSec 20).results)[0]
-    if (-not $place) { throw "City not found: $City" }
+    $settings = @{ Fahrenheit = [bool]$Fahrenheit }
+    if ($City) {
+        $url = 'https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + [Uri]::EscapeDataString($City)
+        $place = @((Invoke-RestMethod -Uri $url -TimeoutSec 20).results)[0]
+        if (-not $place) { throw "City not found: $City" }
+        $settings.City = $place.name
+        $settings.Latitude = [math]::Round($place.latitude, 1)
+        $settings.Longitude = [math]::Round($place.longitude, 1)
+        $where = "$($place.name), $($place.country)"
+    } else {
+        [void](Get-CurrentPlace) # stop here with a clear message if Windows gives no location
+        $where = "this PC's current location"
+    }
 
     Stop-Running
-    @{
-        City       = $place.name
-        Latitude   = [math]::Round($place.latitude, 1)
-        Longitude  = [math]::Round($place.longitude, 1)
-        Fahrenheit = [bool]$Fahrenheit
-    } | ConvertTo-Json | Set-Content $SettingsFile -Encoding UTF8
+    $settings | ConvertTo-Json | Set-Content $SettingsFile -Encoding UTF8
 
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($Shortcut)
     $link.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
@@ -186,16 +213,17 @@ function Install-Sync {
     $link.WindowStyle = 7
     $link.Save()
     Invoke-Item $Shortcut
-    "Installed for $($place.name), $($place.country). It is running now and starts at every sign-in."
+    "Installed for $where. It is running now and starts at every sign-in."
     'If you move this folder, run -Install again.'
 }
 
 function Send-Once {
     $settings = Read-Settings
     $weather = $null
-    if ($settings) { $weather = Get-Weather $settings } else { 'No city yet (see -Install): sending the time only.' }
+    if ($settings) { $weather = Get-Weather $settings } else { 'Not installed yet (see -Install): sending the time only.' }
     if ($weather) {
-        "Weather for $($settings.City): $($weather.Temp) now, $($weather.Low) to $($weather.High), icon $($weather.Icon)"
+        $where = if ($settings.City) { $settings.City } else { 'your location' }
+        "Weather for ${where}: $($weather.Temp) now, $($weather.Low) to $($weather.High), icon $($weather.Icon)"
     }
     if ([DongleHid]::Send((New-Report (Get-Date) $weather))) {
         'Sent to the dongle.'
@@ -218,7 +246,7 @@ function Start-Loop {
                 try {
                     $weather = Get-Weather $settings
                     $nextWeather = [DateTime]::UtcNow.AddMinutes($WeatherEveryMinutes)
-                } catch { # offline: keep the old weather, the dongle shows its age
+                } catch { # offline or no location: keep the old weather, the dongle shows its age
                     $nextWeather = [DateTime]::UtcNow.AddMinutes($WeatherRetryMinutes)
                 }
             }
