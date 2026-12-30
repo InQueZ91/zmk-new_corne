@@ -106,8 +106,8 @@ def frames():
     right_up = lift(base, SPLIT, 160, dark)
     both_up = lift(left_up, SPLIT, 160, dark)
     sleep = close_eyes(base, skin, dark, shade)
-    stamp(sleep, 140, 22, Z_BIG, light)
-    stamp(sleep, 130, 12, Z_SMALL, light)
+    stamp(sleep, 95, 1, Z_BIG, light)      # between the clock and the weather
+    stamp(sleep, 90, 7, Z_SMALL, light)
     return pal, [
         ("cat_idle", both_up),
         ("cat_left", right_up),     # left hand stays down, right hand lifted

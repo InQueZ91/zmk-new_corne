@@ -132,6 +132,7 @@ void dongle_pages_init(lv_obj_t *middle) {
         pages[i] = dongle_box(middle, 0, 0, SCREEN_W, MID_H, COLOR_BG);
     }
     dongle_cat_init(pages[PAGE_CAT]);
+    dongle_clock_init(pages[PAGE_CAT]); /* after the character: drawn on top of it */
     dongle_keys_init(pages[PAGE_KEYS]);
     dongle_connections_init(pages[PAGE_CONNECTIONS]);
 

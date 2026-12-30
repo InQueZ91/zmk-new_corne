@@ -141,6 +141,37 @@ struct dongle_state dongle_state_get(void);
 void dongle_state_set_page(uint8_t page);
 void dongle_state_set_rotated(bool rotated);
 
+/* What the weather icon shows. pc-sync/dongle_sync.ps1 sends these numbers. */
+enum dongle_weather {
+    DONGLE_WEATHER_CLEAR,
+    DONGLE_WEATHER_NIGHT, /* clear, after sunset */
+    DONGLE_WEATHER_PARTLY,
+    DONGLE_WEATHER_CLOUDY,
+    DONGLE_WEATHER_FOG,
+    DONGLE_WEATHER_RAIN,
+    DONGLE_WEATHER_SNOW,
+    DONGLE_WEATHER_STORM,
+    DONGLE_WEATHER_COUNT,
+};
+#define DONGLE_WEATHER_ICON_W 16
+extern const lv_img_dsc_t dongle_weather_icons[DONGLE_WEATHER_COUNT];
+
+/* The last time and weather the PC sent (pc_data.c). The uptimes say when each was true. */
+struct dongle_pc_data {
+    bool has_time;
+    bool has_weather;
+    uint32_t local_time; /* seconds since 1970, local time */
+    int64_t time_uptime;
+    int64_t weather_uptime;
+    uint8_t weather; /* enum dongle_weather */
+    int8_t temp, low, high;
+};
+struct dongle_pc_data dongle_pc_data_get(void);
+
+/* Time and weather beside the character (clock_weather.c). Refresh can be called anywhere. */
+void dongle_clock_init(lv_obj_t *page);
+void dongle_clock_refresh(void);
+
 /* Pages of the middle strip (pages.c). */
 void dongle_pages_init(lv_obj_t *middle);
 /* The active layer, and whether a key is holding it on (not Typing, not locked). */

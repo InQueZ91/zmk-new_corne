@@ -23,10 +23,11 @@ Written for future me. Branch: `dongle`. The old standalone setup is the tag `pr
 |---|---|
 | `config/eyelash_corne.keymap` | The keymap (shared by halves and dongle) |
 | `config/boards/shields/corne_dongle/` | Dongle shield: `.overlay` (pins, display), `.conf` (settings), layout |
-| `src/dongle_screen/` | Screen code: `status_screen.c`, `halves.c` (battery), `output.c` (USB/BT), `layer.c` (bottom bar), `pages.c` (modes and dots), `cat.c` (typing cat), `keys.c` (key layout), `connections.c`, `popup.c`, `hold_keys.c` (progress of long holds), `state.c` (what is remembered), `icons.c`, `reset_reason.c`, `rotate.c` |
+| `src/dongle_screen/` | Screen code: `status_screen.c`, `halves.c` (battery), `output.c` (USB/BT), `layer.c` (bottom bar), `pages.c` (modes and dots), `cat.c` (typing cat), `clock_weather.c` (time and weather beside it), `pc_data.c` (receives them from the PC), `keys.c` (key layout), `connections.c`, `popup.c`, `hold_keys.c` (progress of long holds), `state.c` (what is remembered), `icons.c`, `reset_reason.c`, `rotate.c` |
 | `src/behaviors/layer_hold_lock.c` | The `&layer_lock` key: hold for a layer, hold 1 s to lock it |
 | `src/dongle_screen/cat_frames.c` | **Generated** cat pictures. Do not edit by hand |
 | `cat/base.png` | The hand-drawn character (160x84, both hands down). Source of all 5 poses |
+| `pc-sync/dongle_sync.ps1` | Windows script that sends the time and weather to the dongle |
 | `scripts/make_cat_frames.py` | Builds the 5 poses from `cat/base.png` and writes `cat_frames.c` |
 | `Kconfig`, `CMakeLists.txt`, `zephyr/module.yml` | Make the repo load as a Zephyr module so the screen code compiles for the dongle only |
 | `build.yaml` | Which firmware files get built |
@@ -93,6 +94,22 @@ Skipping the reset on any one of the three can leave a stale pairing and the hal
 
 ## 6. The screen
 
+### Time and weather sync (Windows)
+
+Run once, in PowerShell, from the repo folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File pc-sync\dongle_sync.ps1 -Install -City "London"
+```
+
+It starts right away and at every sign-in, hidden. It sends the time every 15 s over USB (so it also works while typing over Bluetooth, as long as the dongle is plugged into this PC) and gets the weather every 30 minutes from open-meteo.com, which receives the city name once and then a position rounded to about 10 km. Add `-Fahrenheit` for Fahrenheit.
+
+- Change the city: run `-Install` again. Also do that after moving the repo folder.
+- Test: `-Once` sends one message and says whether the dongle was found.
+- Remove: `-Uninstall`.
+
+### What it shows
+
 ```
 ┌──────────────────────────────────────┐
 │ [78]          USB  PC           [92] │  left battery, connection, right battery
@@ -124,6 +141,9 @@ Skipping the reset on any one of the three can leave a stale pairing and the hal
   - The reset, bootloader and clear keys show a bar that fills while you hold them. Let go early to cancel.
   - The dongle restarted (see below).
 - **Typing character:** a key on the left half keeps the left hand down (right lifted), the right half the opposite, both halves both hands down, nothing pressed lifts both. Eyes close and a `z` appears after 30 s idle.
+- **Time and weather** (beside the character, in Auto and Character modes): time, weekday and day on the left; weather, temperature and today's low-high on the right. They come from the PC, see below.
+  - `--:--`: no time received since the dongle got power. It has no battery, so it forgets the time when unplugged.
+  - Weather turns dark after 3 hours without an update and disappears after 6. The clock keeps running.
 - **Restarted pop-up** (15 s after boot):
   - No pop-up: plugged in, a power dip, or the reset button.
   - `Crash or update` (amber): a crash, or just after flashing.
